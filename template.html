@@ -170,6 +170,31 @@ button:disabled{opacity:.4}
 label.check{display:flex;align-items:center;gap:10px;font-size:17px;min-height:44px}
 label.check input{width:24px;height:24px}
 
+/* 한자 */
+#hanja,#hsolve,#hwrite{gap:clamp(12px,1.8vw,22px)}
+.hlevels{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,2vw,24px);align-content:start}
+.hq{text-align:center;font-size:clamp(22px,3vw,36px);font-weight:500;line-height:1.45;padding:0 10px}
+.hq .big{font-family:'Noto Serif KR','Apple SD Gothic Neo','Noto Sans KR',serif;font-size:clamp(90px,16vw,170px);line-height:1.1;display:block}
+.hq u{text-decoration:none;color:var(--violet);font-weight:700;border-bottom:4px solid var(--violet)}
+.hq .lead{display:block;font-size:clamp(16px,1.9vw,22px);color:var(--sub);font-weight:700;margin-bottom:8px}
+.hchoices{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,1.4vw,16px)}
+@media (max-width:760px){.hchoices{grid-template-columns:repeat(3,1fr)}}
+.hchoice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:clamp(96px,14vw,150px);padding:10px 6px;border-radius:24px;font-family:'Noto Serif KR','Apple SD Gothic Neo','Noto Sans KR',serif;font-size:clamp(34px,5vw,64px);line-height:1}
+.hchoice small{font-family:'Noto Sans KR',sans-serif;font-size:clamp(13px,1.4vw,17px);font-weight:700;color:var(--sub)}
+.hchoice.right{background:var(--accent);border-color:var(--violet);border-width:5px}
+.hchoice.wrong{opacity:.35}
+.hchoice.answer{border-color:var(--violet);border-width:5px}
+.hwrite{flex:1;display:grid;grid-template-columns:minmax(200px,380px) 1fr;gap:clamp(14px,3vw,36px);min-height:0;align-items:stretch}
+.hwleft{display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}
+.hwleft .big{font-family:'Noto Serif KR','Apple SD Gothic Neo','Noto Sans KR',serif;font-size:clamp(110px,19vw,220px);line-height:1}
+.hwleft .sent{font-size:clamp(20px,2.4vw,28px);font-weight:500;line-height:1.5}
+.hwleft .ask{font-size:clamp(17px,2vw,22px);font-weight:700;color:var(--sub)}
+.hwright{display:flex;flex-direction:column;gap:10px;min-height:0}
+.hwpadwrap{flex:1;position:relative;min-height:150px;background:#fff;border:4px dashed var(--ink);border-radius:36px}
+.hwpadwrap.held{border-style:solid;border-color:var(--violet)}
+#hpad{position:absolute;inset:0;width:100%;height:100%;background:transparent;touch-action:none}
+.hanswer{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:'Jua',sans-serif;font-size:clamp(36px,5.5vw,64px);color:var(--violet);pointer-events:none}
+
 /* 결과 */
 #result{align-items:center;justify-content:center;gap:clamp(18px,2.7vw,32px);text-align:center}
 .stars{display:flex;gap:20px;min-height:20px}
@@ -209,9 +234,9 @@ label.check input{width:24px;height:24px}
         <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#5B4BD6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
         <span><span class="t">다시 풀기</span><span class="d" id="reviewDesc">오늘 다시 풀 문제가 없어요</span></span>
       </button>
-      <button class="sidebtn tall" disabled>
-        <span class="mark">가나</span>
-        <span><span class="t">받아쓰기</span><span class="d">준비 중</span></span>
+      <button class="sidebtn tall" id="hanjaBtn">
+        <span class="mark">漢</span>
+        <span><span class="t">한자 8급</span><span class="d">기출문제 형식 그대로</span></span>
       </button>
       <button class="sidebtn tall" id="engBtn">
         <span class="mark">Abc</span>
@@ -315,6 +340,32 @@ label.check input{width:24px;height:24px}
       <div class="abcbig"><span class="L" id="abcBig"></span><span class="n" id="abcName"></span></div>
       <div class="tracewrap"><div class="traceghost" id="traceGhost"></div><canvas id="tracepad" aria-label="글자를 따라 쓰는 칸"></canvas></div>
       <div class="btns" style="justify-content:flex-end"><button id="abcPrev">이전 글자</button><button id="abcClear">지우기</button><button class="primary" id="abcNext">다음 글자</button></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="hanja" class="view" hidden>
+  <div class="bar"><button class="round" aria-label="나가기" data-hback><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="count jua">한자 8급</div><div style="width:60px"></div></div>
+  <div class="engtitle jua">오늘은 어떤 한자를 만나 볼까?</div>
+  <div class="hlevels" id="hLevels"></div>
+  <div class="hint" style="text-align:center">10문제씩 한 장. 한 장을 끝내면 스티커를 받아요. 하루 분량은 없어요.</div>
+</section>
+
+<section id="hsolve" class="view" hidden>
+  <div class="bar"><button class="round" aria-label="나가기" data-hback><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dots" id="hdots"></div><div class="count jua" id="hcount"></div></div>
+  <div class="work" style="flex-direction:column;flex-wrap:nowrap;gap:clamp(10px,2vw,24px)"><div class="hq" id="hq"></div></div>
+  <div class="hchoices" id="hchoices"></div>
+  <div class="foot" id="hfoot" style="min-height:0"></div>
+</section>
+
+<section id="hwrite" class="view" hidden>
+  <div class="bar"><button class="round" aria-label="나가기" data-hback><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dots" id="hwdots"></div><div class="count jua" id="hwcount"></div></div>
+  <div class="hwrite">
+    <div class="hwleft" id="hwleft"></div>
+    <div class="hwright">
+      <div class="hwpadwrap" id="hwrap"><canvas id="hpad" aria-label="답을 쓰는 칸"></canvas><div class="hanswer" id="hanswer" hidden></div></div>
+      <div class="foot" id="hwfoot" style="min-height:0"></div>
     </div>
   </div>
 </section>
@@ -659,6 +710,1107 @@ label.check input{width:24px;height:24px}
  }
 ]
 </script>
+<!-- 한자 8급: 글자 목록, 한자어, 기출 1회 -->
+<script type="application/json" id="hanjaData">
+{
+"chars": [
+[
+"一",
+"하나",
+"일"
+],
+[
+"二",
+"둘",
+"이"
+],
+[
+"三",
+"셋",
+"삼"
+],
+[
+"四",
+"넷",
+"사"
+],
+[
+"五",
+"다섯",
+"오"
+],
+[
+"六",
+"여섯",
+"륙"
+],
+[
+"七",
+"일곱",
+"칠"
+],
+[
+"八",
+"여덟",
+"팔"
+],
+[
+"九",
+"아홉",
+"구"
+],
+[
+"十",
+"열",
+"십"
+],
+[
+"日",
+"날",
+"일"
+],
+[
+"月",
+"달",
+"월"
+],
+[
+"火",
+"불",
+"화"
+],
+[
+"水",
+"물",
+"수"
+],
+[
+"木",
+"나무",
+"목"
+],
+[
+"金",
+"쇠",
+"금"
+],
+[
+"土",
+"흙",
+"토"
+],
+[
+"山",
+"산",
+"산"
+],
+[
+"川",
+"내",
+"천"
+],
+[
+"田",
+"밭",
+"전"
+],
+[
+"石",
+"돌",
+"석"
+],
+[
+"雨",
+"비",
+"우"
+],
+[
+"人",
+"사람",
+"인"
+],
+[
+"口",
+"입",
+"구"
+],
+[
+"手",
+"손",
+"수"
+],
+[
+"足",
+"발",
+"족"
+],
+[
+"耳",
+"귀",
+"이"
+],
+[
+"目",
+"눈",
+"목"
+],
+[
+"心",
+"마음",
+"심"
+],
+[
+"力",
+"힘",
+"력"
+],
+[
+"自",
+"스스로",
+"자"
+],
+[
+"身",
+"몸",
+"신"
+],
+[
+"大",
+"크다",
+"대"
+],
+[
+"小",
+"작다",
+"소"
+],
+[
+"中",
+"가운데",
+"중"
+],
+[
+"上",
+"위",
+"상"
+],
+[
+"下",
+"아래",
+"하"
+],
+[
+"內",
+"안",
+"내"
+],
+[
+"外",
+"바깥",
+"외"
+],
+[
+"子",
+"아들",
+"자"
+],
+[
+"女",
+"여자",
+"녀"
+],
+[
+"父",
+"아버지",
+"부"
+],
+[
+"母",
+"어머니",
+"모"
+],
+[
+"王",
+"임금",
+"왕"
+],
+[
+"主",
+"주인",
+"주"
+],
+[
+"門",
+"문",
+"문"
+],
+[
+"衣",
+"옷",
+"의"
+],
+[
+"車",
+"수레",
+"차"
+],
+[
+"年",
+"해",
+"년"
+],
+[
+"生",
+"나다",
+"생"
+]
+],
+"words": [
+[
+"母女",
+"모녀",
+"어머니와 딸"
+],
+[
+"水力",
+"수력",
+"물의 힘"
+],
+[
+"雨衣",
+"우의",
+"비올 때 입는 옷"
+],
+[
+"木手",
+"목수",
+"나무를 다루는 사람"
+],
+[
+"主人",
+"주인",
+"물건을 가진 사람"
+],
+[
+"人心",
+"인심",
+"사람의 마음"
+],
+[
+"入山",
+"입산",
+"산에 들어감"
+],
+[
+"入口",
+"입구",
+"들어가는 곳"
+],
+[
+"自力",
+"자력",
+"자기 힘"
+],
+[
+"五月",
+"오월",
+"다섯째 달"
+],
+[
+"火山",
+"화산",
+"불을 뿜는 산"
+],
+[
+"人口",
+"인구",
+"사람의 수"
+],
+[
+"九月",
+"구월",
+"아홉째 달"
+],
+[
+"大門",
+"대문",
+"큰 문"
+],
+[
+"小心",
+"소심",
+"마음이 작음"
+],
+[
+"上衣",
+"상의",
+"윗옷"
+],
+[
+"下衣",
+"하의",
+"아래옷"
+],
+[
+"山水",
+"산수",
+"산과 물"
+],
+[
+"山川",
+"산천",
+"산과 내"
+],
+[
+"父母",
+"부모",
+"아버지와 어머니"
+],
+[
+"水門",
+"수문",
+"물문"
+],
+[
+"耳目",
+"이목",
+"귀와 눈"
+],
+[
+"一月",
+"일월",
+"첫째 달"
+],
+[
+"十月",
+"시월",
+"열째 달"
+],
+[
+"土木",
+"토목",
+"흙과 나무"
+],
+[
+"女人",
+"여인",
+"여자"
+],
+[
+"山人",
+"산인",
+"산 사람"
+],
+[
+"大人",
+"대인",
+"어른"
+],
+[
+"小人",
+"소인",
+"작은 사람"
+],
+[
+"中心",
+"중심",
+"가운데"
+],
+[
+"人力",
+"인력",
+"사람의 힘"
+],
+[
+"月下",
+"월하",
+"달 아래"
+],
+[
+"日月",
+"일월",
+"해와 달"
+],
+[
+"生日",
+"생일",
+"태어난 날"
+],
+[
+"自身",
+"자신",
+"스스로의 몸"
+],
+[
+"父女",
+"부녀",
+"아버지와 딸"
+],
+[
+"子女",
+"자녀",
+"아들과 딸"
+],
+[
+"手足",
+"수족",
+"손과 발"
+],
+[
+"門外",
+"문외",
+"문 밖"
+],
+[
+"外人",
+"외인",
+"바깥 사람"
+]
+],
+"sentences": [
+[
+"人心",
+"인심",
+"{}  좋은 우리 마을로 놀러 오세요."
+],
+[
+"入山",
+"입산",
+"내일부터 산불 예방을 위해 {}이 금지 됩니다."
+],
+[
+"入口",
+"입구",
+"{}가 막혀 있어서 뒤로 돌아왔어."
+],
+[
+"自力",
+"자력",
+"여러분! 우리 태극전사들이 {}으로 본선에 진출했습니다."
+],
+[
+"五月",
+"오월",
+"{}은 푸르구나, 우리들은 자란다."
+],
+[
+"火山",
+"화산",
+"제주도에 있는 한라산의 백록담은 {}폭발로 생겨난 것이지."
+],
+[
+"人口",
+"인구",
+"서울은 {}가 너무 많아요."
+],
+[
+"九月",
+"구월",
+"올해는 추석이 {}에 있습니다."
+],
+[
+"大門",
+"대문",
+"아무도 없느냐? 어서 {}을 열지 않고 무얼 하느냐?"
+],
+[
+"小心",
+"소심",
+"얘, 넌 왜 그렇게 {}하니?"
+],
+[
+"山水",
+"산수",
+"우리나라는 {}가 아름다운 곳이 많습니다."
+],
+[
+"上衣",
+"상의",
+"{}도 같이 입으세요."
+]
+],
+"opposites": [
+[
+"上衣",
+"下衣"
+],
+[
+"大門",
+"小門"
+],
+[
+"父母",
+"子女"
+],
+[
+"山上",
+"山下"
+],
+[
+"內外",
+"外內"
+]
+],
+"similars": [
+[
+"山水",
+"山川"
+],
+[
+"父母",
+"母父"
+],
+[
+"手足",
+"足手"
+]
+],
+"exam1": [
+{
+"t": "meaning2char",
+"q": "'아들'을 뜻하는 한자를 고르세요.",
+"c": [
+"女",
+"母",
+"九",
+"父",
+"子"
+],
+"a": 5
+},
+{
+"t": "meaning2char",
+"q": "'나무'를 뜻하는 한자를 고르세요.",
+"c": [
+"火",
+"土",
+"水",
+"人",
+"木"
+],
+"a": 5
+},
+{
+"t": "meaning2char",
+"q": "'김' 또는 '금'으로 읽는 한자를 고르세요.",
+"c": [
+"金",
+"口",
+"鼻",
+"下",
+"主"
+],
+"a": 1
+},
+{
+"t": "samesound",
+"q": "水 (물 수) 와 음이 같은 한자를 보기에서 고르세요.",
+"c": [
+"手",
+"九",
+"日",
+"目",
+"子"
+],
+"a": 1
+},
+{
+"t": "samesound",
+"q": "口 (입 구) 와 음이 같은 한자를 보기에서 고르세요.",
+"c": [
+"手",
+"九",
+"日",
+"目",
+"子"
+],
+"a": 2
+},
+{
+"t": "samesound",
+"q": "自 (스스로 자) 와 음이 같은 한자를 보기에서 고르세요.",
+"c": [
+"手",
+"九",
+"日",
+"目",
+"子"
+],
+"a": 5
+},
+{
+"t": "samesound",
+"q": "木 (나무 목) 과 음이 같은 한자를 보기에서 고르세요.",
+"c": [
+"手",
+"九",
+"日",
+"目",
+"子"
+],
+"a": 4
+},
+{
+"t": "samesound",
+"q": "一 (하나 일) 과 음이 같은 한자를 보기에서 고르세요.",
+"c": [
+"手",
+"九",
+"日",
+"目",
+"子"
+],
+"a": 3
+},
+{
+"t": "meaning2char",
+"q": "'큰 대'에 알맞은 한자를 고르세요.",
+"c": [
+"門",
+"上",
+"足",
+"大",
+"刀"
+],
+"a": 4
+},
+{
+"t": "meaning2char",
+"q": "'칼 도'에 알맞은 한자를 고르세요.",
+"c": [
+"門",
+"上",
+"足",
+"大",
+"刀"
+],
+"a": 5
+},
+{
+"t": "meaning2char",
+"q": "'문 문'에 알맞은 한자를 고르세요.",
+"c": [
+"門",
+"上",
+"足",
+"大",
+"刀"
+],
+"a": 1
+},
+{
+"t": "meaning2char",
+"q": "'위 상'에 알맞은 한자를 고르세요.",
+"c": [
+"門",
+"上",
+"足",
+"大",
+"刀"
+],
+"a": 2
+},
+{
+"t": "meaning2char",
+"q": "'발 족'에 알맞은 한자를 고르세요.",
+"c": [
+"門",
+"上",
+"足",
+"大",
+"刀"
+],
+"a": 3
+},
+{
+"t": "char2sound",
+"q": "手 손 ( )",
+"c": [
+"화",
+"거",
+"력",
+"수",
+"삼"
+],
+"a": 4
+},
+{
+"t": "char2sound",
+"q": "身 몸 ( )",
+"c": [
+"신",
+"족",
+"장",
+"칠",
+"차"
+],
+"a": 1
+},
+{
+"t": "char2sound",
+"q": "雨 비 ( )",
+"c": [
+"우",
+"십",
+"월",
+"의",
+"일"
+],
+"a": 1
+},
+{
+"t": "char2sound",
+"q": "八 여덟 ( )",
+"c": [
+"칠",
+"륙",
+"팔",
+"오",
+"사"
+],
+"a": 3
+},
+{
+"t": "char2sound",
+"q": "耳 귀 ( )",
+"c": [
+"목",
+"금",
+"이",
+"석",
+"주"
+],
+"a": 3
+},
+{
+"t": "meaning2char",
+"q": "'밭'을 뜻하는 한자를 고르세요.",
+"c": [
+"力",
+"田",
+"人",
+"中",
+"山"
+],
+"a": 2
+},
+{
+"t": "meaning2char",
+"q": "'힘'을 뜻하는 한자를 고르세요.",
+"c": [
+"力",
+"田",
+"人",
+"中",
+"山"
+],
+"a": 1
+},
+{
+"t": "meaning2char",
+"q": "'산'을 뜻하는 한자를 고르세요.",
+"c": [
+"力",
+"田",
+"人",
+"中",
+"山"
+],
+"a": 5
+},
+{
+"t": "meaning2char",
+"q": "'가운데'를 뜻하는 한자를 고르세요.",
+"c": [
+"力",
+"田",
+"人",
+"中",
+"山"
+],
+"a": 4
+},
+{
+"t": "char2meaning",
+"q": "七 의 뜻을 고르세요.",
+"c": [
+"넷",
+"작다",
+"일곱",
+"벼",
+"수레"
+],
+"a": 3
+},
+{
+"t": "char2meaning",
+"q": "四 의 뜻을 고르세요.",
+"c": [
+"넷",
+"작다",
+"일곱",
+"벼",
+"수레"
+],
+"a": 1
+},
+{
+"t": "char2meaning",
+"q": "小 의 뜻을 고르세요.",
+"c": [
+"넷",
+"작다",
+"일곱",
+"벼",
+"수레"
+],
+"a": 2
+},
+{
+"t": "word2read",
+"q": "母女 - 어머니와 딸",
+"c": [
+"토목",
+"화전",
+"여인",
+"모녀",
+"다소"
+],
+"a": 4
+},
+{
+"t": "word2read",
+"q": "水力 - 물의 힘",
+"c": [
+"생일",
+"구월",
+"수력",
+"외식",
+"고목"
+],
+"a": 3
+},
+{
+"t": "word2read",
+"q": "雨衣 - 비올 때 입는 옷",
+"c": [
+"주민",
+"우의",
+"사방",
+"백호",
+"대천"
+],
+"a": 2
+},
+{
+"t": "word2read",
+"q": "木手 - 나무를 다루는 사람",
+"c": [
+"자생",
+"방향",
+"목수",
+"사촌",
+"석공"
+],
+"a": 3
+},
+{
+"t": "word2read",
+"q": "主人 - 물건을 가진 사람",
+"c": [
+"견본",
+"중립",
+"남향",
+"입학",
+"주인"
+],
+"a": 5
+},
+{
+"t": "sentence",
+"q": "人心 좋은 우리 마을로 놀러 오세요.",
+"u": "人心",
+"c": [
+"인심",
+"백인",
+"자립",
+"중심",
+"공부"
+],
+"a": 1
+},
+{
+"t": "sentence",
+"q": "내일부터 산불 예방을 위해 入山이 금지 됩니다.",
+"u": "入山",
+"c": [
+"자생",
+"입산",
+"산양",
+"정면",
+"전부"
+],
+"a": 2
+},
+{
+"t": "sentence",
+"q": "入口가 막혀 있어서 뒤로 돌아왔어.",
+"u": "入口",
+"c": [
+"입구",
+"국민",
+"군인",
+"견본",
+"식구"
+],
+"a": 1
+},
+{
+"t": "sentence",
+"q": "여러분! 우리 태극전사들이 自力으로 본선에 진출했습니다.",
+"u": "自力",
+"c": [
+"자력",
+"중간",
+"성적",
+"중심",
+"자신"
+],
+"a": 1
+},
+{
+"t": "sentence",
+"q": "五月은 푸르구나, 우리들은 자란다.",
+"u": "五月",
+"c": [
+"사일",
+"오일",
+"삼월",
+"사월",
+"오월"
+],
+"a": 5
+},
+{
+"t": "fill",
+"q": "(여)자들 끼리의 모임이라서 아빠는 따라가질 못했어요.",
+"c": [
+"五",
+"月",
+"子",
+"力",
+"女"
+],
+"a": 5
+},
+{
+"t": "fill",
+"q": "할머니가 사시는 읍내에서는 (오)일마다 큰 시장이 열려요.",
+"c": [
+"五",
+"月",
+"子",
+"力",
+"女"
+],
+"a": 1
+},
+{
+"t": "fill",
+"q": "댁의 (자)녀분은 한자자격증이 있습니까?",
+"c": [
+"五",
+"月",
+"子",
+"力",
+"女"
+],
+"a": 3
+},
+{
+"t": "opposite",
+"q": "上衣(상의)도 같이 입으세요.",
+"u": "上衣",
+"c": [
+"口衣",
+"下衣",
+"大衣",
+"上木",
+"上日"
+],
+"a": 2
+},
+{
+"t": "similar",
+"q": "우리나라는 山水(산수)가 아름다운 곳이 많습니다.",
+"u": "山水",
+"c": [
+"耳目",
+"水門",
+"父母",
+"山人",
+"山川"
+],
+"a": 5
+},
+{
+"t": "write_char",
+"q": "田",
+"a": "밭 전"
+},
+{
+"t": "write_char",
+"q": "川",
+"a": "내 천"
+},
+{
+"t": "write_char",
+"q": "足",
+"a": "발 족"
+},
+{
+"t": "write_char",
+"q": "五",
+"a": "다섯 오"
+},
+{
+"t": "write_char",
+"q": "石",
+"a": "돌 석"
+},
+{
+"t": "write_read",
+"q": "제주도에 있는 한라산의 백록담은 火山폭발로 생겨난 것이지.",
+"u": "火山",
+"a": "화산"
+},
+{
+"t": "write_read",
+"q": "서울은 人口가 너무 많아요.",
+"u": "人口",
+"a": "인구"
+},
+{
+"t": "write_read",
+"q": "올해는 추석이 九月에 있습니다.",
+"u": "九月",
+"a": "구월"
+},
+{
+"t": "write_read",
+"q": "아무도 없느냐? 어서 大門을 열지 않고 무얼 하느냐?",
+"u": "大門",
+"a": "대문"
+},
+{
+"t": "write_read",
+"q": "얘, 넌 왜 그렇게 小心하니?",
+"u": "小心",
+"a": "소심"
+}
+]
+}
+</script>
 <script>
 /*REC*/
 </script>
@@ -666,7 +1818,7 @@ label.check input{width:24px;height:24px}
 var WEIGHTS = /*WEIGHTS*/;
 var layers = loadModel(WEIGHTS);
 var $ = function (id) { return document.getElementById(id); };
-var APP_VERSION = '0.7';
+var APP_VERSION = '0.8';
 var PAGE_SIZE = 10, PAGES_PER_DAY = 10, MAX_ATTEMPTS = 2, REVIEW_DAYS = [1, 3, 7], KEY = 'kids-notebook-v1';
 var STAR = '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>';
 
@@ -675,7 +1827,7 @@ function dayStr(offset) {
   var d = new Date(); d.setDate(d.getDate() + (offset || 0));
   return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
 }
-function freshState() { return { day: dayStr(), done: 0, cur: null, stickers: 0, reviews: [], sound: true, name: '우리', levelId: '', rewards: [], pendingRewards: 0, eng: { heard: {}, picked: {}, write: false } }; }
+function freshState() { return { day: dayStr(), done: 0, cur: null, stickers: 0, reviews: [], sound: true, name: '우리', levelId: '', rewards: [], pendingRewards: 0, eng: { heard: {}, picked: {}, write: false }, hanja: { done: {}, pages: {} } }; }
 var state = freshState();
 function load() {
   try {
@@ -683,6 +1835,7 @@ function load() {
     if (raw) { var s = JSON.parse(raw); if (s && typeof s === 'object') state = Object.assign(freshState(), s, { day: s.day || dayStr() }); }
   } catch (e) {}
   if (!state.eng) state.eng = { heard: {}, picked: {}, write: false };
+  if (!state.hanja) state.hanja = { done: {}, pages: {} };
   if (state.day !== dayStr()) { state.day = dayStr(); state.done = 0; state.cur = null; save(); }  // 날이 바뀌면 오늘 할 것을 새로 시작
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -782,7 +1935,7 @@ function sfx(name) {
 }
 
 // ---------- 화면 전환 ----------
-function show(id) { ['home', 'solve', 'result', 'eng', 'englook', 'engpick', 'engabc'].forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+function show(id) { ['home', 'solve', 'result', 'eng', 'englook', 'engpick', 'engabc', 'hanja', 'hsolve', 'hwrite'].forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
 
 // ---------- 홈 ----------
 var resetArmed = false;
@@ -1091,8 +2244,8 @@ function finish() {
   sfx('finish');
   show('result');
 }
-$('doneBtn').addEventListener('click', renderHome);
-$('moreBtn').addEventListener('click', function () { $('startBtn').click(); });
+$('doneBtn').addEventListener('click', function () { if (!$('doneBtn').onclick) renderHome(); });
+$('moreBtn').addEventListener('click', function () { if (!$('moreBtn').onclick) $('startBtn').click(); });
 
 // 풀이·결과 화면에서는 손가락이나 펜으로 화면을 끌어도 페이지가 움직이지 않게 한다
 document.addEventListener('touchmove', function (e) {
@@ -1335,6 +2488,220 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function 
   });
 });
 window.addEventListener('resize', function () { if (!$('engabc').hidden) sizeTrace(); });
+
+
+// ---------- 한자 8급 ----------
+var HANJA = null;
+try { HANJA = JSON.parse($('hanjaData').textContent); } catch (e) {}
+if (!state.hanja) state.hanja = { done: {} };
+var HLEVELS = [
+  { id: 'h-exam1', title: '1단계 · 기출 1회', desc: '기출문제 1회 50문제를 그대로, 순서만 섞어서' },
+  { id: 'h-gen', title: '2단계 · 섞어서 풀기', desc: '8급 한자 50자로 같은 형식의 문제를 새로 만들어요' }
+];
+var hs = null;   // { level, problems, i, attempts, results, pageNo }
+function hChar(c) { return HANJA.chars.filter(function (x) { return x[0] === c; })[0]; }
+function hSample(arr, n, not) {
+  var pool = shuffled(arr.filter(function (x) { return !not || not.indexOf(x) < 0; }));
+  return pool.slice(0, n);
+}
+function hWithAnswer(answer, others) {           // 정답과 오답 4개를 섞고 정답 번호를 돌려준다
+  var uniq = []; others.forEach(function (o) { if (o !== answer && uniq.indexOf(o) < 0) uniq.push(o); });
+  var c = shuffled([answer].concat(uniq.slice(0, 4)));
+  return { c: c, a: c.indexOf(answer) + 1 };
+}
+// 2단계: 8급 한자 목록에서 기출과 같은 형식의 문제를 만든다
+function hGenerate() {
+  var C = HANJA.chars, W = HANJA.words, S = HANJA.sentences, r = Math.random(), ch, w, s, pick;
+  if (r < 0.2) {                                  // 뜻 → 한자
+    ch = hSample(C, 1)[0]; pick = hWithAnswer(ch[0], hSample(C, 8, [ch]).map(function (x) { return x[0]; }));
+    return { t: 'meaning2char', q: "'" + ch[1] + "'을 뜻하는 한자를 고르세요.", c: pick.c, a: pick.a };
+  }
+  if (r < 0.35) {                                 // 한자 → 음
+    ch = hSample(C, 1)[0]; var sounds = {}; C.forEach(function (x) { if (x[2] !== ch[2]) sounds[x[2]] = 1; });
+    pick = hWithAnswer(ch[2], shuffled(Object.keys(sounds)));
+    return { t: 'char2sound', q: ch[0] + ' ' + ch[1] + ' ( )', c: pick.c, a: pick.a };
+  }
+  if (r < 0.5) {                                  // 한자 → 뜻
+    ch = hSample(C, 1)[0]; pick = hWithAnswer(ch[1], hSample(C, 8, [ch]).map(function (x) { return x[1]; }));
+    return { t: 'char2meaning', q: ch[0] + ' 의 뜻을 고르세요.', c: pick.c, a: pick.a };
+  }
+  if (r < 0.65) {                                 // 한자어 → 읽기
+    w = hSample(W, 1)[0]; pick = hWithAnswer(w[1], hSample(W, 8, [w]).map(function (x) { return x[1]; }));
+    return { t: 'word2read', q: w[0] + ' - ' + w[2], c: pick.c, a: pick.a };
+  }
+  if (r < 0.78) {                                 // 문장 속 한자어 읽기
+    s = hSample(S, 1)[0]; pick = hWithAnswer(s[1], hSample(W, 8, W.filter(function (x) { return x[1] === s[1]; })).map(function (x) { return x[1]; }));
+    return { t: 'sentence', q: s[2].replace('{}', s[0]), u: s[0], c: pick.c, a: pick.a };
+  }
+  if (r < 0.86) {                                 // 반대되는 한자어
+    var o = hSample(HANJA.opposites, 1)[0]; pick = hWithAnswer(o[1], hSample(W, 8, W.filter(function (x) { return x[0] === o[1] || x[0] === o[0]; })).map(function (x) { return x[0]; }));
+    return { t: 'opposite', q: o[0] + ' 와 뜻이 반대 또는 상대되는 한자어를 고르세요.', u: o[0], c: pick.c, a: pick.a };
+  }
+  if (r < 0.93) {                                 // 뜻과 음 쓰기
+    ch = hSample(C, 1)[0]; return { t: 'write_char', q: ch[0], a: ch[1] + ' ' + ch[2] };
+  }
+  s = hSample(S, 1)[0]; return { t: 'write_read', q: s[2].replace('{}', s[0]), u: s[0], a: s[1] };   // 독음 쓰기
+}
+function hMakePage(level) {
+  if (!HANJA) return [];
+  if (level.id === 'h-exam1') {
+    var done = state.hanja.done['h-exam1'] || [];                        // 아직 안 푼 문제부터, 다 풀었으면 처음부터
+    var left = HANJA.exam1.map(function (p, i) { return i; }).filter(function (i) { return done.indexOf(i) < 0; });
+    if (left.length < PAGE_SIZE) { left = HANJA.exam1.map(function (p, i) { return i; }); state.hanja.done['h-exam1'] = []; }
+    return shuffled(left).slice(0, PAGE_SIZE).map(function (i) { var p = JSON.parse(JSON.stringify(HANJA.exam1[i])); p.idx = i; return p; });
+  }
+  var out = [], seen = {}, guard = 0;
+  while (out.length < PAGE_SIZE && guard++ < 200) { var p = hGenerate(), k = p.t + '|' + p.q; if (!seen[k]) { seen[k] = 1; out.push(p); } }
+  return out;
+}
+function openHanja() {
+  var box = $('hLevels'); box.textContent = '';
+  HLEVELS.forEach(function (lv) {
+    var b = document.createElement('button'); b.className = 'setcard';
+    b.innerHTML = '<span class="t"></span><span class="d"></span><span class="p"></span>';
+    b.children[0].textContent = lv.title; b.children[1].textContent = lv.desc;
+    var n = (state.hanja.pages || {})[lv.id] || 0; b.children[2].textContent = n ? n + '장 끝냄' : '';
+    b.addEventListener('click', function () { hStart(lv); });
+    box.appendChild(b);
+  });
+  show('hanja');
+}
+function hStart(lv) {
+  var page = hMakePage(lv); if (!page.length) return;
+  hs = { level: lv, problems: page, i: 0, attempts: 0, results: [] };
+  hShow();
+}
+function hProblem() { return hs.problems[hs.i]; }
+function hDots(dotsEl, countEl) {
+  dotsEl.textContent = '';
+  hs.problems.forEach(function (_, i) { var el = document.createElement('span'), r = hs.results[i]; el.className = 'dot' + (i === hs.i && !r ? ' cur' : r === 'locked' ? ' lock' : r ? ' ok' : ''); dotsEl.appendChild(el); });
+  countEl.textContent = hs.level.title.split(' · ')[1] + ' · ' + (hs.i + 1) + ' / ' + hs.problems.length;
+}
+function hQHtml(p) {
+  var q = $('hq'); q.textContent = '';
+  var lead = document.createElement('span'); lead.className = 'lead';
+  var L = { meaning2char: '뜻에 알맞은 한자를 고르세요', samesound: '음이 같은 한자를 고르세요', char2sound: '( ) 안에 들어갈 음을 고르세요', char2meaning: '한자의 뜻을 고르세요',
+            word2read: '한자어를 바르게 읽은 것을 고르세요', sentence: '밑줄 친 한자어를 바르게 읽은 것을 고르세요', fill: '( ) 안에 들어갈 한자를 고르세요',
+            opposite: '밑줄 친 한자어와 뜻이 반대되는 한자어를 고르세요', similar: '밑줄 친 한자어와 뜻이 비슷한 한자어를 고르세요' };
+  lead.textContent = L[p.t] || ''; q.appendChild(lead);
+  if (p.t === 'char2meaning' || p.t === 'char2sound') {
+    var big = document.createElement('span'); big.className = 'big'; big.textContent = p.q.split(' ')[0]; q.appendChild(big);
+    if (p.t === 'char2sound') q.appendChild(document.createTextNode(p.q.split(' ').slice(1).join(' ')));
+  } else if (p.u && p.q.indexOf(p.u) >= 0) {
+    var parts = p.q.split(p.u); q.appendChild(document.createTextNode(parts[0]));
+    var u = document.createElement('u'); u.textContent = p.u; q.appendChild(u); q.appendChild(document.createTextNode(parts.slice(1).join(p.u)));
+  } else q.appendChild(document.createTextNode(p.q));
+}
+function hShow() {
+  var p = hProblem();
+  $('hwfoot').textContent = '';
+  if (p.t === 'write_char' || p.t === 'write_read') { hShowWrite(p); return; }
+  $('hfoot').textContent = '';
+  hDots($('hdots'), $('hcount')); hQHtml(p);
+  var box = $('hchoices'); box.textContent = '';
+  var isHanjaChoice = /[一-鿿]/.test(p.c[0]);
+  p.c.forEach(function (c, i) {
+    var b = document.createElement('button'); b.className = 'hchoice'; b.textContent = c;
+    if (!isHanjaChoice) b.style.fontFamily = "'Jua', sans-serif";
+    if (isHanjaChoice && c.length === 1 && hChar(c) && (p.t === 'fill')) { var s = document.createElement('small'); s.textContent = hChar(c)[1] + ' ' + hChar(c)[2]; b.appendChild(s); }
+    b.addEventListener('click', function () { hPick(i + 1, b); });
+    box.appendChild(b);
+  });
+  $('hfoot').innerHTML = '<div class="msg jua" id="hmsg">' + (hs.attempts ? '아쉬워, 한 번 더 골라 보자' : '정답을 눌러 보자') + '</div>';
+  show('hsolve');
+}
+function hPick(n, btn) {
+  var p = hProblem(), btns = $('hchoices').children;
+  if (hs.results[hs.i]) return;
+  if (n === p.a) {
+    hs.results[hs.i] = hs.attempts === 0 ? 'first' : 'second'; sfx('correct'); btn.classList.add('right');
+    Array.prototype.forEach.call(btns, function (b) { if (b !== btn) b.classList.add('wrong'); });
+    $('hfoot').innerHTML = '<div class="card panel"><div class="big jua">정답이에요</div><button class="primary" id="hnext">다음 문제</button></div>';
+  } else {
+    hs.attempts++; btn.classList.add('wrong');
+    if (hs.attempts >= MAX_ATTEMPTS) {
+      hs.results[hs.i] = 'locked'; sfx('locked');
+      Array.prototype.forEach.call(btns, function (b, i) { if (i + 1 === p.a) b.classList.add('answer'); else b.classList.add('wrong'); });
+      $('hfoot').innerHTML = '<div class="card panel"><div><div class="big jua">정답은 <b>' + p.c[p.a - 1] + '</b> 이야</div></div><button class="primary" id="hnext">다음 문제</button></div>';
+    } else { sfx('retry'); $('hmsg').textContent = '아쉬워, 한 번 더 골라 보자'; return; }
+  }
+  $('hnext').addEventListener('click', hNext);
+}
+function hNext() {
+  if (hs.level.id === 'h-exam1' && hProblem().idx !== undefined) { var d = state.hanja.done['h-exam1'] || []; if (d.indexOf(hProblem().idx) < 0) d.push(hProblem().idx); state.hanja.done['h-exam1'] = d; }
+  hs.i++; hs.attempts = 0; save();
+  if (hs.i >= hs.problems.length) { hFinish(); return; }
+  hShow();
+}
+// 주관식: 펜으로 쓰고, 정답을 본 뒤 스스로 맞았는지 누른다
+var hpad = $('hpad'), hctx = hpad.getContext('2d'), hActive = null, hLast = null, hDrawn = false;
+function hSizePad() {
+  var r = hpad.parentNode.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  hpad.width = Math.round(r.width * dpr); hpad.height = Math.round(r.height * dpr);
+  hctx.setTransform(dpr, 0, 0, dpr, 0, 0); hctx.lineCap = 'round'; hctx.lineJoin = 'round'; hctx.strokeStyle = '#1F2A44'; hctx.fillStyle = '#1F2A44'; hctx.lineWidth = 8;
+}
+function hClear() { hctx.clearRect(0, 0, hpad.width, hpad.height); hDrawn = false; var b = $('hdone'); if (b) b.disabled = true; }
+hpad.addEventListener('pointerdown', function (e) {
+  if (hActive !== null || $('hwrap').classList.contains('held')) return;
+  if (e.pointerType === 'pen') penSeen = true;
+  if (penSeen && e.pointerType === 'touch') return;
+  e.preventDefault(); try { hpad.setPointerCapture(e.pointerId); } catch (err) {}
+  var r = hpad.getBoundingClientRect(); hActive = e.pointerId; hLast = { x: e.clientX - r.left, y: e.clientY - r.top };
+  hctx.beginPath(); hctx.arc(hLast.x, hLast.y, 4, 0, Math.PI * 2); hctx.fill();
+});
+hpad.addEventListener('pointermove', function (e) {
+  if (e.pointerId !== hActive) return; e.preventDefault();
+  var r = hpad.getBoundingClientRect(), evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
+  evs.forEach(function (ev) { var p = { x: ev.clientX - r.left, y: ev.clientY - r.top }; hctx.beginPath(); hctx.moveTo(hLast.x, hLast.y); hctx.lineTo(p.x, p.y); hctx.stroke(); hLast = p; });
+});
+function hEnd(e) { if (e.pointerId === hActive) { hActive = null; hDrawn = true; var b = $('hdone'); if (b) b.disabled = false; } }
+hpad.addEventListener('pointerup', hEnd); hpad.addEventListener('pointercancel', hEnd);
+hpad.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+function hShowWrite(p) {
+  $('hfoot').textContent = '';
+  hDots($('hwdots'), $('hwcount'));
+  var left = $('hwleft'); left.textContent = '';
+  if (p.t === 'write_char') {
+    left.innerHTML = '<div class="ask">한자의 뜻과 음을 쓰세요</div><div class="big"></div><div class="ask">예시: 口 → 입 구</div>'; left.children[1].textContent = p.q;
+  } else {
+    left.innerHTML = '<div class="ask">밑줄 친 한자어의 독음을 쓰세요</div><div class="sent"></div><div class="ask">예시: 一月 → 일월</div>';
+    var parts = p.q.split(p.u), s = left.children[1]; s.appendChild(document.createTextNode(parts[0])); var u = document.createElement('u'); u.textContent = p.u; u.style.cssText = 'text-decoration:none;color:#5B4BD6;font-weight:700;border-bottom:4px solid #5B4BD6'; s.appendChild(u); s.appendChild(document.createTextNode(parts.slice(1).join(p.u)));
+  }
+  $('hwrap').classList.remove('held'); $('hanswer').hidden = true;
+  $('hwfoot').innerHTML = '<div class="btns"><button id="hclear">지우기</button><button class="primary" id="hdone" disabled>다 썼어요</button></div>';
+  $('hclear').addEventListener('click', hClear);
+  $('hdone').addEventListener('click', function () {
+    $('hwrap').classList.add('held'); $('hanswer').textContent = '정답: ' + p.a; $('hanswer').hidden = false; sfx('ask');
+    $('hwfoot').innerHTML = '<div class="card panel"><div class="big jua">내가 쓴 것과 같아?</div><div class="btns"><button id="hno">달라요</button><button class="primary" id="hyes">같아요</button></div></div>';
+    $('hyes').addEventListener('click', function () { hs.results[hs.i] = hs.attempts === 0 ? 'first' : 'second'; sfx('correct'); hNext(); });
+    $('hno').addEventListener('click', function () {
+      hs.attempts++;
+      if (hs.attempts >= MAX_ATTEMPTS) { hs.results[hs.i] = 'locked'; sfx('locked'); $('hwfoot').innerHTML = '<div class="card panel"><div class="big jua">정답은 <b>' + p.a + '</b> 이야</div><button class="primary" id="hnext">다음 문제</button></div>'; $('hnext').addEventListener('click', hNext); }
+      else { sfx('retry'); hShowWrite(p); $('hwfoot').querySelector('.btns').insertAdjacentHTML('afterbegin', '<div class="msg jua" style="width:100%">정답을 보고 한 번 더 써 보자</div>'); hClear(); }
+    });
+  });
+  show('hwrite'); hSizePad(); hClear();
+}
+function hFinish() {
+  var first = 0, solved = 0, locked = 0;
+  hs.results.forEach(function (r) { if (r === 'first') first++; if (r === 'first' || r === 'second') solved++; if (r === 'locked') locked++; });
+  var earned = 1 + (first === hs.problems.length ? 1 : 0), rowsBefore = Math.floor(state.stickers / 10);
+  state.stickers += earned; state.pendingRewards = (state.pendingRewards || 0) + Math.floor(state.stickers / 10) - rowsBefore;
+  state.hanja.pages = state.hanja.pages || {}; state.hanja.pages[hs.level.id] = (state.hanja.pages[hs.level.id] || 0) + 1; save();
+  var stars = ''; for (var i = 0; i < earned; i++) stars += '<svg role="img" aria-label="스티커" width="110" height="110" viewBox="0 0 24 24" fill="#FF9EC4" stroke="#1F2A44" stroke-width="1.2" stroke-linejoin="round">' + STAR + '</svg>';
+  $('stars').innerHTML = stars; $('resultTitle').textContent = '참 잘했어요';
+  $('statSolved').textContent = solved; $('statSolvedL').textContent = hs.problems.length + '문제 중 맞힌 문제'; $('statFirst').textContent = first;
+  $('statLocked').className = 'v jua'; $('statLocked').textContent = locked;
+  $('moreBtn').hidden = false; $('moreBtn').textContent = '한자 한 장 더';
+  var lv = hs.level; $('moreBtn').onclick = function () { $('moreBtn').onclick = null; hStart(lv); };
+  $('doneBtn').onclick = function () { $('doneBtn').onclick = null; $('moreBtn').onclick = null; renderHome(); };
+  sfx('finish'); show('result');
+}
+$('hanjaBtn').addEventListener('click', openHanja);
+Array.prototype.forEach.call(document.querySelectorAll('[data-hback]'), function (b) {
+  b.addEventListener('click', function () { var v = b.closest('section').id; if (v === 'hanja') renderHome(); else openHanja(); });
+});
+window.addEventListener('resize', function () { if (!$('hwrite').hidden) hSizePad(); });
 
 load(); renderHome();
 </script>

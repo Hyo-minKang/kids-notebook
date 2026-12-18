@@ -6,5 +6,7 @@ rec = open('rec.js', encoding='utf-8').read().replace(
     "if (typeof module !== 'undefined' && module.exports) module.exports")
 w = open('weights.json', encoding='utf-8').read()
 lt = open('letters.json', encoding='utf-8').read()
-open('index.html', 'w', encoding='utf-8').write(t.replace('/*REC*/', rec).replace('/*WEIGHTS*/', w).replace('/*LETTERS*/', lt))
+import os, json
+ph = json.dumps(sorted(f[:-4] for f in os.listdir('photo') if f.endswith('.jpg'))) if os.path.isdir('photo') else '[]'
+open('index.html', 'w', encoding='utf-8').write(t.replace('/*REC*/', rec).replace('/*WEIGHTS*/', w).replace('/*LETTERS*/', lt).replace('/*PHOTOS*/', ph))
 print('index.html written')

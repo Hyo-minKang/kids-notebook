@@ -5,5 +5,6 @@ rec = open('rec.js', encoding='utf-8').read().replace(
     "if (typeof module !== 'undefined') module.exports",
     "if (typeof module !== 'undefined' && module.exports) module.exports")
 w = open('weights.json', encoding='utf-8').read()
-open('index.html', 'w', encoding='utf-8').write(t.replace('/*REC*/', rec).replace('/*WEIGHTS*/', w))
+lt = open('letters.json', encoding='utf-8').read()
+open('index.html', 'w', encoding='utf-8').write(t.replace('/*REC*/', rec).replace('/*WEIGHTS*/', w).replace('/*LETTERS*/', lt))
 print('index.html written')

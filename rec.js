@@ -142,4 +142,74 @@ function readNumber(layers, strokes) {
   });
   return { text: digits.map(function (x) { return x.d; }).join(''), digits: digits };
 }
-if (typeof module !== 'undefined') module.exports = { loadModel: loadModel, predict: predict, groupStrokes: groupStrokes, rasterize: rasterize, readNumber: readNumber };
+// ---- 영어 단어 읽기 (소문자) ----
+// 글자 사이 묶기: 가로로 많이 겹치는 획끼리, 그리고 아주 작은 획(i·j 점)은 가장 가까운 글자에 붙인다.
+// 숫자용 mergeSmall 은 쓰지 않는다: a·c·e 같은 글자는 원래 b·d·l 보다 키가 절반쯤이라서.
+function groupLetters(strokes) {
+  var items = strokes.filter(function (s) { return s.length > 0; })
+    .map(function (s) { return { s: [s], b: bbox(s) }; })
+    .sort(function (a, b) { return a.b.x0 - b.b.x0; });
+  if (!items.length) return [];
+  var H = 0;
+  items.forEach(function (it) { H = Math.max(H, it.b.y1 - it.b.y0); });
+  function join(a, c) { a.s = a.s.concat(c.s); a.b = { x0: Math.min(a.b.x0, c.b.x0), y0: Math.min(a.b.y0, c.b.y0), x1: Math.max(a.b.x1, c.b.x1), y1: Math.max(a.b.y1, c.b.y1) }; }
+  var tiny = [], big = [];
+  items.forEach(function (it) { ((it.b.x1 - it.b.x0) < 0.22 * H && (it.b.y1 - it.b.y0) < 0.22 * H ? tiny : big).push(it); });
+  if (!big.length) { big = tiny; tiny = []; }
+  var groups = [];
+  big.forEach(function (it) {
+    for (var gi = groups.length - 1; gi >= 0 && gi >= groups.length - 2; gi--) {
+      var g = groups[gi];
+      var pad = 0.07 * H, overlap = Math.min(g.b.x1, it.b.x1) - Math.max(g.b.x0, it.b.x0) + pad;
+      var minW = Math.min(g.b.x1 - g.b.x0, it.b.x1 - it.b.x0) + pad;
+      if (overlap > 0.45 * minW) { join(g, it); return; }
+    }
+    groups.push({ s: it.s, b: it.b });
+  });
+  tiny.forEach(function (t) {
+    var cx = (t.b.x0 + t.b.x1) / 2, best = null, bd = Infinity;
+    groups.forEach(function (g) { var d = Math.max(0, g.b.x0 - cx, cx - g.b.x1); if (d < bd) { bd = d; best = g; } });
+    join(best, t);
+  });
+  groups.sort(function (p, q) { return p.b.x0 - q.b.x0; });
+  return groups;
+}
+// target 을 알고 읽는다. 획 묶음이 글자 수보다 많으면(k·m 처럼 획이 떨어진 글자) 이웃 묶음을 1~3개씩 합쳐 보며
+// 정답 글자 확률이 가장 높아지는 나눔을 고른다. 칸마다 정답 글자가 상위 3개 안(확률 5% 이상)이면 맞은 것으로 본다.
+function readWord(layers, strokes, target) {
+  var ABCs = 'abcdefghijklmnopqrstuvwxyz', want = String(target || '').toLowerCase().replace(/[^a-z]/g, '');
+  var atoms = groupLetters(strokes), n = atoms.length, m = want.length, cache = {};
+  function seg(a, b) {           // atoms[a..b) 를 한 글자로 읽기
+    var key = a + ',' + b;
+    if (cache[key]) return cache[key];
+    var g = { s: [], b: { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity } };
+    for (var i = a; i < b; i++) { var t = atoms[i]; g.s = g.s.concat(t.s); g.b = { x0: Math.min(g.b.x0, t.b.x0), y0: Math.min(g.b.y0, t.b.y0), x1: Math.max(g.b.x1, t.b.x1), y1: Math.max(g.b.y1, t.b.y1) }; }
+    var p = predict(layers, rasterize(g)), order = [];
+    for (i = 0; i < 26; i++) order.push(i);
+    order.sort(function (x, y) { return p[y] - p[x]; });
+    return (cache[key] = { c: ABCs[order[0]], p: p, top: order.slice(0, 3) });
+  }
+  function plain() { var r = []; for (var i = 0; i < n; i++) r.push(seg(i, i + 1)); return r; }
+  var letters = plain();
+  if (m && n > m && n <= 3 * m) {
+    // best[i][j]: atoms 앞 i 개로 정답 앞 j 글자를 만들 때의 최고 점수
+    var best = [], from = [];
+    for (var i = 0; i <= n; i++) { best.push([]); from.push([]); for (var j = 0; j <= m; j++) best[i][j] = -Infinity; }
+    best[0][0] = 0;
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) for (var k = 1; k <= 3 && k <= i; k++) {
+      if (best[i - k][j - 1] === -Infinity) continue;
+      var v = best[i - k][j - 1] + Math.log(seg(i - k, i).p[ABCs.indexOf(want[j - 1])] + 1e-6);
+      if (v > best[i][j]) { best[i][j] = v; from[i][j] = k; }
+    }
+    if (best[n][m] > -Infinity) {
+      var out = []; i = n; j = m;
+      while (j > 0) { k = from[i][j]; out.unshift(seg(i - k, i)); i -= k; j--; }
+      letters = out;
+    }
+  }
+  var ok = !!m && letters.length === m && letters.every(function (L, i) {
+    var t = ABCs.indexOf(want[i]); return L.top.indexOf(t) >= 0 && L.p[t] > 0.05;
+  });
+  return { text: letters.map(function (L) { return L.c; }).join(''), ok: ok, count: n, want: want };
+}
+if (typeof module !== 'undefined') module.exports = { loadModel: loadModel, predict: predict, groupStrokes: groupStrokes, rasterize: rasterize, readNumber: readNumber, readWord: readWord, groupLetters: groupLetters };

@@ -3854,7 +3854,7 @@ function startSet(s) {
   if (eng.stage === 'look') showLook(); else showPick();
 }
 // photo/ 폴더에 같은 이름의 사진(jpg)이 있으면 그림(svg) 대신 사진을 쓴다. 목록은 build.py 가 넣는다.
-var PHOTOS = ["apple", "baby", "bag", "ball", "banana", "bear", "bed", "bird", "blue", "book", "bread", "cake", "candy", "cat", "chair", "cow", "cup", "dad", "dog", "doll", "door", "duck", "ear", "egg", "eye", "fish", "flower", "foot", "grape", "hair", "hand", "hat", "ice", "juice", "key", "lion", "milk", "mom", "moon", "mouth", "nose", "orange", "pig", "pink", "queen", "rabbit", "rain", "red", "rice", "salt", "shoe", "star", "sun", "tree", "umbrella", "van", "water", "xray", "yellow", "zebra"];
+var PHOTOS = ["apple", "baby", "bag", "ball", "banana", "bear", "bed", "bird", "blue", "book", "bread", "cake", "candy", "cat", "chair", "cow", "cup", "dad", "dog", "doll", "door", "duck", "ear", "egg", "eye", "fish", "flower", "foot", "grape", "hair", "hand", "hat", "ice", "juice", "key", "lion", "milk", "mom", "moon", "mouth", "nose", "orange", "pig", "pink", "queen", "rabbit", "rain", "red", "rice", "shoe", "snow", "star", "sun", "tree", "umbrella", "van", "water", "xray", "yellow", "zebra"];
 function picOf(src) {
   var m = /^img\/([a-z]+)\.svg$/.exec(src || '');
   return m && PHOTOS.indexOf(m[1]) >= 0 ? 'photo/' + m[1] + '.jpg' : src;

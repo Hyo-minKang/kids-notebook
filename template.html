@@ -121,12 +121,13 @@ button:disabled{opacity:.4}
 /* 영어 */
 #eng,#englook,#engpick,#engabc{gap:clamp(12px,1.8vw,22px)}
 .engtitle{text-align:center;font-size:clamp(24px,3vw,36px)}
-.setgrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:clamp(10px,1.7vw,20px);min-height:0}
+.setgrid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:clamp(10px,1.5vw,18px);min-height:0}
+@media (max-width:999px){.setgrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.setgrid{grid-template-columns:repeat(2,1fr)}}
-.setcard{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;text-align:left;padding:clamp(14px,2vw,24px);border-radius:28px;font-family:'Noto Sans KR',sans-serif;min-height:120px}
+.setcard{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;text-align:left;padding:clamp(12px,1.6vw,20px);border-radius:28px;font-family:'Noto Sans KR',sans-serif;min-height:88px}
 .setcard.done{background:var(--accent)}
 .setcard .t{font-family:'Jua',sans-serif;font-size:clamp(24px,2.9vw,34px)}
-.setcard .d{font-size:clamp(14px,1.5vw,18px);color:var(--sub)}
+.setcard .d{font-size:clamp(13px,1.3vw,16px);color:var(--sub)}
 .setcard .p{font-size:clamp(14px,1.4vw,17px);font-weight:700;color:var(--violet);min-height:1.3em}
 .setcard.done .p{color:var(--ink)}
 .stagepick{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
@@ -737,6 +738,286 @@ label.check input{width:24px;height:24px}
     "word": "snow",
     "ko": "눈",
     "img": "img/snow.svg"
+   }
+  ]
+ },
+ {
+  "id": "animals2",
+  "title": "동물 2",
+  "items": [
+   {
+    "word": "frog",
+    "ko": "개구리",
+    "img": "img/frog.svg"
+   },
+   {
+    "word": "horse",
+    "ko": "말",
+    "img": "img/horse.svg"
+   },
+   {
+    "word": "sheep",
+    "ko": "양",
+    "img": "img/sheep.svg"
+   },
+   {
+    "word": "monkey",
+    "ko": "원숭이",
+    "img": "img/monkey.svg"
+   },
+   {
+    "word": "tiger",
+    "ko": "호랑이",
+    "img": "img/tiger.svg"
+   },
+   {
+    "word": "elephant",
+    "ko": "코끼리",
+    "img": "img/elephant.svg"
+   },
+   {
+    "word": "zebra",
+    "ko": "얼룩말",
+    "img": "img/zebra.svg"
+   },
+   {
+    "word": "chicken",
+    "ko": "닭",
+    "img": "img/chicken.svg"
+   },
+   {
+    "word": "ant",
+    "ko": "개미",
+    "img": "img/ant.svg"
+   },
+   {
+    "word": "bee",
+    "ko": "벌",
+    "img": "img/bee.svg"
+   }
+  ]
+ },
+ {
+  "id": "food2",
+  "title": "과일·음식 2",
+  "items": [
+   {
+    "word": "orange",
+    "ko": "오렌지",
+    "img": "img/orange.svg"
+   },
+   {
+    "word": "strawberry",
+    "ko": "딸기",
+    "img": "img/strawberry.svg"
+   },
+   {
+    "word": "watermelon",
+    "ko": "수박",
+    "img": "img/watermelon.svg"
+   },
+   {
+    "word": "corn",
+    "ko": "옥수수",
+    "img": "img/corn.svg"
+   },
+   {
+    "word": "carrot",
+    "ko": "당근",
+    "img": "img/carrot.svg"
+   },
+   {
+    "word": "pizza",
+    "ko": "피자",
+    "img": "img/pizza.svg"
+   },
+   {
+    "word": "cookie",
+    "ko": "쿠키",
+    "img": "img/cookie.svg"
+   },
+   {
+    "word": "cheese",
+    "ko": "치즈",
+    "img": "img/cheese.svg"
+   },
+   {
+    "word": "water",
+    "ko": "물",
+    "img": "img/water.svg"
+   },
+   {
+    "word": "ice",
+    "ko": "얼음",
+    "img": "img/ice.svg"
+   }
+  ]
+ },
+ {
+  "id": "things",
+  "title": "물건",
+  "items": [
+   {
+    "word": "key",
+    "ko": "열쇠",
+    "img": "img/key.svg"
+   },
+   {
+    "word": "umbrella",
+    "ko": "우산",
+    "img": "img/umbrella.svg"
+   },
+   {
+    "word": "pen",
+    "ko": "펜",
+    "img": "img/pen.svg"
+   },
+   {
+    "word": "box",
+    "ko": "상자",
+    "img": "img/box.svg"
+   },
+   {
+    "word": "clock",
+    "ko": "시계",
+    "img": "img/clock.svg"
+   },
+   {
+    "word": "spoon",
+    "ko": "숟가락",
+    "img": "img/spoon.svg"
+   },
+   {
+    "word": "lamp",
+    "ko": "등불",
+    "img": "img/lamp.svg"
+   },
+   {
+    "word": "sock",
+    "ko": "양말",
+    "img": "img/sock.svg"
+   },
+   {
+    "word": "kite",
+    "ko": "연",
+    "img": "img/kite.svg"
+   },
+   {
+    "word": "toy",
+    "ko": "장난감",
+    "img": "img/toy.svg"
+   }
+  ]
+ },
+ {
+  "id": "ride",
+  "title": "탈것",
+  "items": [
+   {
+    "word": "car",
+    "ko": "자동차",
+    "img": "img/car.svg"
+   },
+   {
+    "word": "bus",
+    "ko": "버스",
+    "img": "img/bus.svg"
+   },
+   {
+    "word": "van",
+    "ko": "승합차",
+    "img": "img/van.svg"
+   },
+   {
+    "word": "train",
+    "ko": "기차",
+    "img": "img/train.svg"
+   },
+   {
+    "word": "ship",
+    "ko": "배",
+    "img": "img/ship.svg"
+   },
+   {
+    "word": "boat",
+    "ko": "보트",
+    "img": "img/boat.svg"
+   },
+   {
+    "word": "bike",
+    "ko": "자전거",
+    "img": "img/bike.svg"
+   },
+   {
+    "word": "plane",
+    "ko": "비행기",
+    "img": "img/plane.svg"
+   },
+   {
+    "word": "truck",
+    "ko": "트럭",
+    "img": "img/truck.svg"
+   },
+   {
+    "word": "taxi",
+    "ko": "택시",
+    "img": "img/taxi.svg"
+   }
+  ]
+ },
+ {
+  "id": "nature2",
+  "title": "색깔·자연 2",
+  "items": [
+   {
+    "word": "yellow",
+    "ko": "노랑",
+    "img": "img/yellow.svg"
+   },
+   {
+    "word": "green",
+    "ko": "초록",
+    "img": "img/green.svg"
+   },
+   {
+    "word": "black",
+    "ko": "검정",
+    "img": "img/black.svg"
+   },
+   {
+    "word": "white",
+    "ko": "하양",
+    "img": "img/white.svg"
+   },
+   {
+    "word": "purple",
+    "ko": "보라",
+    "img": "img/purple.svg"
+   },
+   {
+    "word": "sky",
+    "ko": "하늘",
+    "img": "img/sky.svg"
+   },
+   {
+    "word": "sea",
+    "ko": "바다",
+    "img": "img/sea.svg"
+   },
+   {
+    "word": "cloud",
+    "ko": "구름",
+    "img": "img/cloud.svg"
+   },
+   {
+    "word": "wind",
+    "ko": "바람",
+    "img": "img/wind.svg"
+   },
+   {
+    "word": "leaf",
+    "ko": "나뭇잎",
+    "img": "img/leaf.svg"
    }
   ]
  }
@@ -3107,7 +3388,7 @@ var layers = loadModel(WEIGHTS);
 var LETTERS = /*LETTERS*/;
 var letterLayers = loadModel(LETTERS);
 var $ = function (id) { return document.getElementById(id); };
-var APP_VERSION = '1.2';
+var APP_VERSION = '1.3';
 var PAGE_SIZE = 10, PAGES_PER_DAY = 10, MAX_ATTEMPTS = 2, REVIEW_DAYS = [1, 3, 7], KEY = 'kids-notebook-v1';
 var STAR = '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>';
 

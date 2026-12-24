@@ -158,6 +158,7 @@ img.photo{display:block;width:100%!important;height:100%!important;object-fit:co
 .look.writing .lookright>.hint{display:none}
 .lookwrite{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .lookwrite .tracewrap{min-height:150px}
+.wordghost{justify-content:center;letter-spacing:.12em;white-space:nowrap}
 #wordpad{position:absolute;inset:0;width:100%;height:100%;background:transparent;touch-action:none}
 .wordmsg{font-size:clamp(18px,2.2vw,26px);font-weight:700;min-height:1.4em}
 .wordmsg.good{color:var(--violet)}
@@ -336,7 +337,7 @@ label.check input{width:24px;height:24px}
       <div class="ko" id="lookKo"></div>
       <div class="hint">그림을 누르면 소리가 나요. 몇 번이든 눌러도 돼요.</div>
       <div class="lookwrite" id="lookWrite" hidden>
-        <div class="tracewrap"><canvas id="wordpad" aria-label="단어를 쓰는 칸"></canvas></div>
+        <div class="tracewrap"><div class="traceghost wordghost" id="wordGhost"></div><canvas id="wordpad" aria-label="단어를 쓰는 칸"></canvas></div>
         <div class="wordmsg" id="wordMsg">소문자로 써 보자.</div>
         <div class="btns" style="justify-content:flex-start" id="wordBtns"><button id="wordClear">지우기</button><button class="primary" id="wordCheck">다 썼어요</button></div>
         <div class="btns" style="justify-content:flex-start" id="wordAsk" hidden><button class="primary" id="wordSame">맞게 썼어요</button><button id="wordRetry">다시 쓸래요</button></div>
@@ -3388,7 +3389,7 @@ var layers = loadModel(WEIGHTS);
 var LETTERS = /*LETTERS*/;
 var letterLayers = loadModel(LETTERS);
 var $ = function (id) { return document.getElementById(id); };
-var APP_VERSION = '1.3';
+var APP_VERSION = '1.4';
 var PAGE_SIZE = 10, PAGES_PER_DAY = 10, MAX_ATTEMPTS = 2, REVIEW_DAYS = [1, 3, 7], KEY = 'kids-notebook-v1';
 var STAR = '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>';
 
@@ -3950,7 +3951,9 @@ function sayWord() {
   // 내장 목소리는 글자별 시간을 알려 주지 않으므로, 단어 길이에 맞춰 일정 간격으로 색을 바꾼다
   var k = 0, step = Math.max(90, Math.min(220, 650 / n));
   letterTimer = setInterval(function () { if (k < n) spans[k++].classList.add('on'); else clearInterval(letterTimer); }, step);
-  speak(w.word, 0.75, function () { $('lookPic').classList.remove('pulse'); });
+  // 단어 쓰기를 켰으면 알파벳 배우기처럼 첫 글자를 먼저 읽는다 (예: "B. bed")
+  var say = state.eng.write ? w.word[0].toUpperCase() + '. ' + w.word : w.word;
+  speak(say, 0.75, function () { $('lookPic').classList.remove('pulse'); });
   var h = state.eng.heard; h[eng.set.id] = Math.max(h[eng.set.id] || 0, eng.i + 1); save();
 }
 $('lookPic').addEventListener('click', sayWord);
@@ -3967,6 +3970,10 @@ function sizeWordPad() {
   var r = wpad.parentNode.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   wpad.width = Math.round(r.width * dpr); wpad.height = Math.round(r.height * dpr);
   wctx.setTransform(dpr, 0, 0, dpr, 0, 0); wctx.lineCap = 'round'; wctx.lineJoin = 'round'; wctx.strokeStyle = '#1F2A44'; wctx.fillStyle = '#1F2A44'; wctx.lineWidth = 7;
+  // 따라 쓸 수 있게 칸 뒤에 단어를 옅게 깔아 둔다. 칸 너비에 맞춰 글자 크기를 정한다.
+  var g = $('wordGhost'), word = eng.order && eng.order[eng.i] ? eng.order[eng.i].word : '';
+  g.textContent = word;
+  g.style.fontSize = Math.round(Math.min(r.height * 0.62, r.width * 1.45 / Math.max(word.length, 1) / 1.12)) + 'px';
   redrawWord();
 }
 function redrawWord() {
